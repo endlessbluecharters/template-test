@@ -1,0 +1,32 @@
+name: Deploy to Hostinger (Live)
+
+# Publishes the LIVE site to Hostinger whenever main updates.
+# Requires repo secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD
+# (GitHub repo -> Settings -> Secrets and variables -> Actions)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch: {}   # lets you trigger a deploy manually from the Actions tab
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: public_html/
+          # Don't upload repo/config files to the live server:
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.github/**
+            **/README.md
+            **/netlify.toml
